@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Campus Safety</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-main: #0b0f19;
+        --bg-surface: #151a2a;
+        --primary: #00f2fe;
+        --primary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --danger: #ff4b4b;
+        --success: #00e676;
+        --text-primary: #ffffff;
+        --text-secondary: #94a3b8;
+        --border: rgba(255, 255, 255, 0.05);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body { 
+        font-family: 'Outfit', sans-serif; 
+        background-color: var(--bg-main); 
+        background-image: 
+          radial-gradient(at 0% 0%, rgba(79, 172, 254, 0.1) 0px, transparent 50%),
+          radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.1) 0px, transparent 50%);
+        background-attachment: fixed;
+        color: var(--text-primary); 
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Premium Header */
+      header {
+        padding: 24px 40px;
+        background: rgba(21, 26, 42, 0.7);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--primary-gradient);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+      }
+
+      .logo-icon svg { width: 20px; height: 20px; fill: white; }
+
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      
+      .status-pill {
+        background: rgba(0, 230, 118, 0.1);
+        border: 1px solid rgba(0, 230, 118, 0.2);
+        color: var(--success);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .status-pill::before {
+        content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+        box-shadow: 0 0 8px var(--success);
+      }
+
+      /* Dashboard Grid Layout */
+      .dashboard { 
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+        padding: 40px;
+        flex: 1;
+        max-width: 1600px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      @media (max-width: 1024px) {
+        .dashboard { grid-template-columns: 1fr; }
+      }
+
+      /* Glass Cards */
+      .card { 
+        background: var(--bg-surface); 
+        border-radius: 20px; 
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255,255,255,0.02);
+      }
+
+      .card-header h2 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .card-body { padding: 24px; }
+
+      /* Media Display */
+      .media-container {
+        width: 100%;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+      }
+
+      img, video { 
+        width: 100%; 
+        height: auto; 
+        display: block;
+      }
+
+      /* Buttons */
+      button { 
+        padding: 10px 20px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--primary-gradient);
+        color: white;
+      }
+
+      button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 172, 254, 0.4); }
+      button:active { transform: translateY(0); }
+
+      button.btn-danger { background: rgba(255, 75, 75, 0.1); color: var(--danger); border: 1px solid rgba(255, 75, 75, 0.3); }
+      button.btn-danger:hover { background: rgba(255, 75, 75, 0.2); box-shadow: none; }
+
+      /* Upload Form */
+      .upload-zone {
+        border: 2px dashed rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 30px 20px;
+        text-align: center;
+        transition: all 0.3s;
+        background: rgba(0,0,0,0.2);
+        margin-bottom: 20px;
+      }
+      .upload-zone:hover { border-color: var(--primary); background: rgba(0, 242, 254, 0.05); }
+
+      input[type=file] { color: var(--text-secondary); font-size: 0.9rem; margin-top: 10px; width: 100%; }
+      input[type=file]::file-selector-button {
+        background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 8px 16px;
+        border-radius: 6px; color: white; cursor: pointer; margin-right: 16px; transition: 0.2s;
+      }
+      input[type=file]::file-selector-button:hover { background: rgba(255,255,255,0.1); }
+
+      .btn-block { width: 100%; padding: 14px; font-size: 1.05rem; }
+
+      /* Results */
+      .result-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+      .metric-box {
+        background: rgba(0,0,0,0.3); padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+        text-align: center;
+      }
+      .metric-label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+      .metric-value { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+
+      .status-banner {
+        padding: 16px; border-radius: 12px; text-align: center; font-size: 1.1rem; font-weight: 700;
+        letter-spacing: 1px; text-transform: uppercase; margin-bottom: 24px;
+        animation: pulse 2s infinite;
+      }
+      .status-normal { background: rgba(0, 230, 118, 0.1); color: var(--success); border: 1px solid rgba(0, 230, 118, 0.3); }
+      .status-fall { background: rgba(255, 75, 75, 0.1); color: var(--danger); border: 1px solid rgba(255, 75, 75, 0.3); box-shadow: 0 0 20px rgba(255, 75, 75, 0.2); }
+
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(255, 75, 75, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0); }
+      }
+      .status-normal { animation: none; }
+    </style>
+  </head>
+  <body>
+    
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h1>Campus<span style="color:var(--primary); font-weight:300;">Guard</span></h1>
+      </div>
+      <div class="status-pill">System Active</div>
+    </header>
+
+    <div class="dashboard">
+      <!-- Main Live Feed -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Security Feed</h2>
+          <div style="display: flex; gap: 12px;">
+            <button id="sirenToggleBtn" style="background: rgba(255,255,255,0.1); border: 1px solid var(--border);" onclick="toggleSirenSystem()">🔔 Alarm OFF</button>
+            <button id="cameraToggle" class="btn-danger" onclick="toggleCamera()">Stop Feed</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding: 0; background: #000;">
+          <img id="video" src="/video_feed" alt="Live feed" style="border-radius: 0;" />
+        </div>
+      </div>
+
+      <script>
+        // --- Web Audio API Siren Synthesizer ---
+        let audioCtx;
+        let osc;
+        let gainNode;
+        let isSirenPlaying = false;
+        let sirenEnabled = false;
+
+        function toggleSirenSystem() {
+          sirenEnabled = !sirenEnabled;
+          const btn = document.getElementById('sirenToggleBtn');
+          if (sirenEnabled) {
+            btn.style.background = 'var(--danger)';
+            btn.innerHTML = '🚨 Alarm ON';
+            // Initialize Audio Context on user interaction to bypass autoplay restrictions
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          } else {
+            btn.style.background = 'rgba(255,255,255,0.1)';
+            btn.innerHTML = '🔔 Alarm OFF';
+            stopSiren();
+          }
+        }
+
+        function startSiren() {
+          if (isSirenPlaying || !sirenEnabled) return;
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          isSirenPlaying = true;
+          
+          osc = audioCtx.createOscillator();
+          gainNode = audioCtx.createGain();
+          
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          
+          osc.type = 'square';
+          gainNode.gain.value = 0.15; // Volume
+          
+          osc.start();
+          
+          // Modulate frequency to sound like an emergency police siren
+          let isHigh = false;
+          osc.sirenInterval = setInterval(() => {
+            if (osc && audioCtx) {
+              osc.frequency.setTargetAtTime(isHigh ? 900 : 700, audioCtx.currentTime, 0.1);
+              isHigh = !isHigh;
+            }
+          }, 400);
+        }
+
+        function stopSiren() {
+          if (!isSirenPlaying) return;
+          isSirenPlaying = false;
+          clearInterval(osc.sirenInterval);
+          if (gainNode) gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+          setTimeout(() => {
+            if (osc) {
+              osc.stop();
+              osc.disconnect();
+              osc = null;
+            }
+          }, 100);
+        }
+
+        // --- Fall Status Polling ---
+        setInterval(async () => {
+          try {
+            const response = await fetch('/api/status');
+            const data = await response.json();
+            if (data.fall_detected) {
+              startSiren();
+            } else {
+              stopSiren();
+            }
+          } catch (e) {
+            console.error("Error fetching status:", e);
+          }
+        }, 1000);
+
+        // --- Camera Toggle ---
+        function toggleCamera() {
+          const video = document.getElementById('video');
+          const btn = document.getElementById('cameraToggle');
+          if (video.src.includes('/video_feed')) {
+            video.src = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+            btn.textContent = 'Start Feed';
+            btn.className = '';
+            btn.style.background = 'var(--primary-gradient)';
+            btn.style.color = 'white';
+            btn.style.border = 'none';
+            stopSiren(); // Stop alarm if camera is turned off
+          } else {
+            video.src = '/video_feed';
+            btn.textContent = 'Stop Feed';
+            btn.className = 'btn-danger';
+            btn.style = '';
+          }
+        }
+      </script>
+
+      <!-- Sidebar Controls & Results -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <!-- Upload Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Media Analysis</h2>
+          </div>
+          <div class="card-body">
+            <form method="post" action="/upload" enctype="multipart/form-data">
+              <div class="upload-zone">
+                <svg style="width:32px; height:32px; fill:var(--text-secondary); margin-bottom:10px;" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                <div style="color:var(--text-primary); font-weight:500;">Select Image or Video</div>
+                <input type="file" name="file" accept="image/*,video/*" required />
+              </div>
+              <button type="submit" class="btn-block">Run Deep AI Analysis</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        {% if result %}
+        <div class="card">
+          <div class="card-header">
+            <h2>Analysis Report</h2>
+          </div>
+          <div class="card-body">
+            {% if result.error %}
+              <div class="status-banner status-fall">{{ result.error }}</div>
+            {% elif result.type == 'image' %}
+              
+              <div class="status-banner {% if result.is_fall %}status-fall{% else %}status-normal{% endif %}">
+                {% if result.is_fall %}🚨 CRITICAL: FALL DETECTED{% else %}✓ STATUS: NORMAL{% endif %}
+              </div>
+
+              <div class="result-metrics">
+                <div class="metric-box">
+                  <div class="metric-label">Fall Confidence</div>
+                  <div class="metric-value" style="color: {% if result.is_fall %}var(--danger){% else %}var(--text-primary){% endif %}">
+                    {{ '%.1f'|format((result.fall_prob or 0) * 100) }}%
+                  </div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Normal Confidence</div>
+                  <div class="metric-value">{{ '%.1f'|format((result.normal_prob or 0) * 100) }}%</div>
+                </div>
+              </div>
+              
+              <div class="media-container">
+                <img src="/files/{{ result.file }}" alt="Analyzed Frame" />
+              </div>
+
+            {% elif result.type == 'video' %}
+              
+              <div class="status-banner {% if result.is_fall %}status-fall{% else %}status-normal{% endif %}">
+                {% if result.is_fall %}🚨 CRITICAL: FALL DETECTED{% else %}✓ STATUS: NORMAL{% endif %}
+              </div>
+
+              <div class="result-metrics">
+                <div class="metric-box">
+                  <div class="metric-label">Peak Fall Confidence</div>
+                  <div class="metric-value" style="color: {% if result.is_fall %}var(--danger){% else %}var(--text-primary){% endif %}">
+                    {{ '%.1f'|format((result.max_fall or 0) * 100) }}%
+                  </div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Impact Frames</div>
+                  <div class="metric-value">{{ result.fall_frames }}</div>
+                </div>
+              </div>
+              
+              <div class="media-container">
+                <video controls autoplay muted>
+                  <source src="/files/{{ result.file }}" type="video/mp4" />
+                </video>
+              </div>
+
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </body>
+</html>

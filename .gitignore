@@ -1,0 +1,9 @@
+__pycache__/
+*.pt
+venv/
+env/
+.vscode/
+web/uploads/*
+!web/uploads/.gitkeep
+web/results/*
+!web/results/.gitkeep
